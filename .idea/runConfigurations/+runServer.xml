@@ -1,0 +1,24 @@
+<component name="ProjectRunConfigurationManager">
+    <configuration default="false" name=" Minecraft Server" factoryName="Application" type="Application">
+        <option name="ALTERNATIVE_JRE_PATH" value="C:\Program Files\BellSoft\LibericaJDK-25"></option>
+        <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true"></option>
+        <envs>
+            <env name="side" value="server"></env>
+            <env name="MOD_CLASSES" value="__main%%E:\mdk\mcpatcher\sources\build\resources\main;__main%%E:\mdk\mcpatcher\sources\build\classes\java\main"></env>
+            <env name="FORGE_SPEC" value="2"></env>
+        </envs>
+        <option name="MAIN_CLASS_NAME" value="top.outlands.foundation.boot.Foundation"></option>
+        <module name="sources.main"></module>
+        <classpathModifications>
+            <entry path="E:\mdk\mcpatcher\sources\build\classes\java\main" exclude="true"></entry>
+            <entry path="E:\mdk\mcpatcher\sources\build\resources\main" exclude="true"></entry>
+        </classpathModifications>
+        <option name="PROGRAM_PARAMETERS" value="--tweakClass net.minecraftforge.fml.common.launcher.FMLTweaker --versionType Outlands --assetsDir E:\mdk\mcpatcher\.gradle\caches\unimined\assets --assetIndex 1.12 --username Dev --accessToken 0"></option>
+        <option name="VM_PARAMETERS" value="-javaagent:E:\mdk\mcpatcher\.gradle\caches\modules-2\files-2.1\io.github.juuxel\unprotect\1.3.0\d51641f60082321fa30f4b220741d2c9fe122151\unprotect-1.3.0.jar -Dnet.minecraftforge.gradle.GradleStart.srg.srg-mcp=E:\mdk\mcpatcher\sources\.gradle\unimined\local\mappings\srg2mcp.tsrg -Doutlands.dev.extrapath=E:\mdk\mcpatcher\sources\build\classes\java\main;E:\mdk\mcpatcher\sources\build\resources\main"></option>
+        <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/run\server"></option>
+        <method v="2">
+            <option name="Make" enabled="true"></option>
+            <option scriptParameters="" name="Gradle.BeforeRunTask" externalProjectPath="$PROJECT_DIR$/" vmOptions="" enabled="true" tasks="preRunServer"></option>
+        </method>
+    </configuration>
+</component>

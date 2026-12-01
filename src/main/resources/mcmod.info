@@ -1,19 +1,13 @@
 [
   {
-    "modid": "${modId}",
-    "name": "${modName}",
-    "description": "MCPatcher for 1.7.10",
-    "version": "${modVersion}",
-    "mcversion": "${minecraftVersion}",
+    "modid": "mcpatcher",
+    "name": "Right Proper MCPatcher (1.12.2 CTM Port)",
+    "description": "Experimental Connected Textures port for Forge 1.12.2. Not a complete port of all MCPatcher features.",
+    "version": "0.1.0-alpha",
+    "mcversion": "1.12.2",
     "url": "https://github.com/vfx-dev/Right-Proper-MCPatcher",
-    "updateUrl": "",
-    "authorList": [
-      "FalsePattern",
-      "Ventooth"
-    ],
-    "credits": "prupe for OG MCPatcher, mist475 for MCPatcherForge. DarkBumus for testing and bug reports",
-    "logoFile": "mcpatcher.png",
-    "screenshots": [],
-    "dependencies": []
+    "authorList": ["FalsePattern", "prupe", "mist475"],
+    "credits": "Original MCPatcher contributors; ForgeDevEnv by CleanroomMC and RuiXuqi. See LICENSE and PORTING.md.",
+    "dependencies": ["mixinbooter"]
   }
 ]

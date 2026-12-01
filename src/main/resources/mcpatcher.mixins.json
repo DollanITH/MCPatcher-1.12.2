@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "com.falsepattern.mcpatcher.mixin",
+  "refmap": "mcpatcher.refmap.json",
+  "compatibilityLevel": "JAVA_8",
+  "client": ["BlockRendererDispatcherMixin", "TextureMapMixin", "MinecraftResourcePacksAccessor"],
+  "injectors": {"defaultRequire": 1}
+}

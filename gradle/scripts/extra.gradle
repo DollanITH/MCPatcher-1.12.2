@@ -1,0 +1,31 @@
+// You may write any gradle buildscript component in this file
+// This file is automatically applied after build.gradle + dependencies.gradle is ran
+
+// Ship all upstream and template notices with both executable and source artifacts.
+tasks.named('jar').configure {
+    from('LICENSE') { into 'META-INF' }
+    from('LICENSES') { into 'META-INF/LICENSES' }
+}
+tasks.named('sourcesJar').configure {
+    from('LICENSE') { into 'META-INF' }
+    from('LICENSES') { into 'META-INF/LICENSES' }
+}
+
+// If you wish to use the default helper methods, uncomment the line below
+// apply from: 'gradle/scripts/helpers.gradle'
+
+apply plugin: 'com.diffplug.spotless'
+
+spotless {
+    enforceCheck false
+
+    java {
+        target fileTree('src') {
+            include "*/java/**/*.java"
+        }
+
+        leadingTabsToSpaces()
+        endWithNewline()
+        removeUnusedImports()
+    }
+}

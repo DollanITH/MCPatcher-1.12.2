@@ -1,0 +1,49 @@
+plugins {
+    id 'java-library'
+    id 'top.outlands.unimined' version '1.4.47'
+}
+
+group = 'com.falsepattern.mcpatcher'
+version = '0.1.0-alpha'
+base { archivesName = 'mcpatcher' }
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    withSourcesJar()
+}
+tasks.named('compileJava', JavaCompile) { options.release = 8; options.encoding = 'UTF-8' }
+repositories {
+    mavenCentral()
+    maven { url = 'https://nexus.jsdu.cn/repository/'; content { includeGroup 'de.oceanlabs.mcp' } }
+}
+
+unimined.minecraft {
+    version '1.12.2'
+    mappings { mcp('stable', '39-1.12') }
+    outlands {
+        loader '2026.11.28-4'
+        jarMetadata { license 'LGPL-3.0-only' }
+        runs.all {
+            systemProperty('outlands.dev.mixin', 'mcpatcher.mixins.json')
+            args += ['--assetsDir', unimined.globalCache.resolve('assets').toString(), '--assetIndex', '1.12', '--username', 'Dev', '--accessToken', '0']
+        }
+    }
+    defaultRemapJar = false
+    remap(tasks.named('jar').get()) {
+        mixinRemap { enableBaseMixin(); enableMixinExtra() }
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation sourceSets.main.compileClasspath
+}
+test { useJUnitPlatform() }
+jar { manifest { attributes 'MixinConfigs': 'mcpatcher.mixins.json' } }
+['jar', 'sourcesJar'].each { name ->
+    tasks.named(name) {
+        from('LICENSE') { into 'META-INF' }
+        from('LICENSES') { into 'META-INF/LICENSES' }
+    }
+}
+tasks.named('build') { dependsOn 'remapJar' }

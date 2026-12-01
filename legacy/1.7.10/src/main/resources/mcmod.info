@@ -1,0 +1,19 @@
+[
+  {
+    "modid": "${modId}",
+    "name": "${modName}",
+    "description": "MCPatcher for 1.7.10",
+    "version": "${modVersion}",
+    "mcversion": "${minecraftVersion}",
+    "url": "https://github.com/vfx-dev/Right-Proper-MCPatcher",
+    "updateUrl": "",
+    "authorList": [
+      "FalsePattern",
+      "Ventooth"
+    ],
+    "credits": "prupe for OG MCPatcher, mist475 for MCPatcherForge. DarkBumus for testing and bug reports",
+    "logoFile": "mcpatcher.png",
+    "screenshots": [],
+    "dependencies": []
+  }
+]

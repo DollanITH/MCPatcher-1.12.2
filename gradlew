@@ -116,6 +116,10 @@ esac
 
 
 
+# Keep Gradle downloads and caches beside the source checkout.
+GRADLE_USER_HOME=${GRADLE_USER_HOME:-"$APP_HOME/../.gradle"}
+export GRADLE_USER_HOME
+
 # Determine the Java command to use to start the JVM.
 if [ -n "$JAVA_HOME" ] ; then
     if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
