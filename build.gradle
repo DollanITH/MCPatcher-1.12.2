@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.falsepattern.mcpatcher'
-version = '0.1.0-alpha'
+version = '0.1.0-beta'
 base { archivesName = 'mcpatcher' }
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(25) }

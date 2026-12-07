@@ -2,6 +2,7 @@
 package com.falsepattern.mcpatcher.ctm.client;
 
 import com.falsepattern.mcpatcher.CtmConfig;
+import com.falsepattern.mcpatcher.compat.ActiniumCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
@@ -27,7 +28,9 @@ public final class CtmConfigReload {
     public CtmConfigReload(File file) {
         this.file = file;
         // Force the annotated configuration to initialize before taking the baseline.
-        LOG.debug("Initial CTM settings: enabled={}, bundled={}", CtmConfig.enabled, CtmConfig.enableBundledDefaults);
+        LOG.debug("Initial CTM settings: enabled={}, bundled={}, betterGlass={}, disableActinium={}",
+            CtmConfig.enabled, CtmConfig.enableBundledDefaults, CtmConfig.betterGlass,
+            CtmConfig.forceDisableActiniumConflicts);
         try {
             processed = Files.readAllBytes(file.toPath());
         } catch (IOException ex) {
@@ -39,6 +42,9 @@ public final class CtmConfigReload {
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || System.nanoTime() - nextPoll < 0) return;
         nextPoll = System.nanoTime() + POLL_INTERVAL;
+        // Actinium may finish constructing its runtime options after Forge preInit.
+        boolean refreshScheduled = ActiniumCompat.applyForcedResourcePackDisables();
+        if (refreshScheduled) Minecraft.getMinecraft().scheduleResourcesRefresh();
         if (!file.isFile()) {
             pending = null;
             return;
@@ -60,16 +66,25 @@ public final class CtmConfigReload {
             candidate.read();
             boolean enabled = readBoolean(candidate, "enabled");
             boolean bundled = readBoolean(candidate, "enableBundledDefaults");
+            boolean betterGlass = readBoolean(candidate, "betterGlass");
+            boolean disableActinium = readBoolean(candidate, "forceDisableActiniumConflicts");
             if (!Arrays.equals(contents, Files.readAllBytes(file.toPath()))) {
                 processed = null;
                 return;
             }
-            boolean changed = enabled != CtmConfig.enabled || bundled != CtmConfig.enableBundledDefaults;
+            boolean changed = enabled != CtmConfig.enabled
+                || bundled != CtmConfig.enableBundledDefaults
+                || betterGlass != CtmConfig.betterGlass
+                || disableActinium != CtmConfig.forceDisableActiniumConflicts;
             CtmConfig.enabled = enabled;
             CtmConfig.enableBundledDefaults = bundled;
+            CtmConfig.betterGlass = betterGlass;
+            CtmConfig.forceDisableActiniumConflicts = disableActinium;
             if (changed) {
-                LOG.info("CTM configuration changed; refreshing resources (enabled={}, bundled={})", enabled, bundled);
-                Minecraft.getMinecraft().scheduleResourcesRefresh();
+                LOG.info("CTM configuration changed; refreshing resources (enabled={}, bundled={}, betterGlass={}, disableActinium={})",
+                    enabled, bundled, betterGlass, disableActinium);
+                com.falsepattern.mcpatcher.compat.ActiniumCompat.applyForcedResourcePackDisables();
+                if (!refreshScheduled) Minecraft.getMinecraft().scheduleResourcesRefresh();
             }
         } catch (IOException | RuntimeException ex) {
             LOG.warn("Cannot reload {}: {}", file, ex.toString());

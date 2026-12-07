@@ -12,9 +12,16 @@ public final class CtmConfig {
     @Config.Comment("Allow bundled PNGs to activate default CTM automatically. External packs with complete tiles can still use the default rules.")
     public static boolean enableBundledDefaults = true;
 
+    @Config.Comment("When Actinium is loaded, force-disable its resource-pack feature options that overlap MCPatcher.")
+    public static boolean forceDisableActiniumConflicts = false;
+
+    @Config.Comment("Render regular glass, glass panes and beacons as translucent so resource packs can use semi-transparent textures.")
+    public static boolean betterGlass = true;
+
     static {
         ConfigAnytime.register(CtmConfig.class);
     }
+
 
     private CtmConfig() {}
 }

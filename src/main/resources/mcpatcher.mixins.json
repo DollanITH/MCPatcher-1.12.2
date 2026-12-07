@@ -2,8 +2,9 @@
   "required": true,
   "minVersion": "0.8.7",
   "package": "com.falsepattern.mcpatcher.mixin",
+  "plugin": "com.falsepattern.mcpatcher.mixin.McpMixinConfigPlugin",
   "refmap": "mcpatcher.refmap.json",
   "compatibilityLevel": "JAVA_8",
-  "client": ["BlockRendererDispatcherMixin", "TextureMapMixin", "MinecraftResourcePacksAccessor"],
+  "client": ["BlockRendererDispatcherMixin", "TextureMapMixin", "MinecraftResourcePacksAccessor", "BlockGlassMixin", "BlockPaneMixin", "BlockBeaconMixin", "MixinActiniumBuiltinPacks"],
   "injectors": {"defaultRequire": 1}
 }

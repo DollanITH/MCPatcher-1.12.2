@@ -34,19 +34,16 @@ jobs:
             echo "Invalid Gradle project version: $version" >&2
             exit 1
           fi
-          for artifact in "build/libs/mcpatcher-$version.jar" "build/libs/mcpatcher-$version-sources.jar"; do
-            test -s "$artifact" || { echo "Missing release artifact: $artifact" >&2; exit 1; }
-          done
+          artifact="build/libs/mcpatcher-$version.jar"
+          test -s "$artifact" || { echo "Missing release artifact: $artifact" >&2; exit 1; }
           echo "tag=$version" >> "$GITHUB_OUTPUT"
-          echo "jar=build/libs/mcpatcher-$version.jar" >> "$GITHUB_OUTPUT"
-          echo "sources=build/libs/mcpatcher-$version-sources.jar" >> "$GITHUB_OUTPUT"
+          echo "jar=$artifact" >> "$GITHUB_OUTPUT"
       - name: Publish tag and GitHub release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}
           JAR: ${{ steps.release.outputs.jar }}
-          SOURCES: ${{ steps.release.outputs.sources }}
         run: |
           if git ls-remote --exit-code --refs origin "refs/tags/$TAG" >/dev/null; then
             git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
@@ -60,11 +57,9 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             existing_assets="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
             missing_assets=()
-            for artifact in "$JAR" "$SOURCES"; do
-              if ! grep -Fxq -- "$(basename "$artifact")" <<< "$existing_assets"; then
-                missing_assets+=("$artifact")
-              fi
-            done
+            if ! grep -Fxq -- "$(basename "$JAR")" <<< "$existing_assets"; then
+              missing_assets+=("$JAR")
+            fi
             if (( ${#missing_assets[@]} > 0 )); then
               gh release upload "$TAG" "${missing_assets[@]}"
             fi
@@ -73,6 +68,6 @@ jobs:
             if [[ "$TAG" == *-* ]]; then
               release_flags+=(--prerelease)
             fi
-            gh release create "$TAG" "$JAR" "$SOURCES" \
+            gh release create "$TAG" "$JAR" \
               --target "$GITHUB_SHA" --title "$TAG" --generate-notes "${release_flags[@]}"
           fi
