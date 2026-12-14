@@ -1,4 +1,11 @@
 pluginManagement {
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'top.outlands.unimined') {
+                useModule("top.outlands.unimined:unimined:${requested.version}")
+            }
+        }
+    }
     repositories {
         maven { url = 'https://nexus.jsdu.cn/repository/' }
         maven { url = 'https://maven.outlands.top/releases/' }
