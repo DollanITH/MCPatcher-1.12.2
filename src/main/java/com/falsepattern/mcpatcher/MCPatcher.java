@@ -8,7 +8,7 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import com.falsepattern.mcpatcher.compat.ActiniumCompat;
 
-@Mod(modid = MCPatcher.ID, name = "Right Proper MCPatcher (CTM Port)", version = "0.1.0-beta",
+@Mod(modid = MCPatcher.ID, name = "Right Proper MCPatcher (CTM Port)", version = "0.1.1-beta",
      acceptedMinecraftVersions = "[1.12.2]", acceptableRemoteVersions = "*",
      dependencies = "required-after:mixinbooter@[11.18,)", clientSideOnly = true)
 public final class MCPatcher {
