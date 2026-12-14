@@ -23,8 +23,10 @@ public final class ActiniumCompat {
     private ActiniumCompat() {}
 
     public static boolean shouldDisableBuiltinPacks() {
-        return (CtmConfig.enabled || CtmConfig.forceDisableActiniumConflicts)
-            && Loader.isModLoaded("actinium");
+        // This method is called from a mixin on Actinium's own class, so Actinium is
+        // already known to be present. Its install hook runs before Loader.namedMods
+        // is initialized; calling Loader.isModLoaded here crashes startup.
+        return CtmConfig.enabled || CtmConfig.forceDisableActiniumConflicts;
     }
 
     public static void removeBuiltinPacks(Path directory) {
