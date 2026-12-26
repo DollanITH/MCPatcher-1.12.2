@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.falsepattern.mcpatcher'
-version = '0.1.1-beta'
+version = '0.2.0'
 base { archivesName = 'mcpatcher' }
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(25) }
@@ -38,7 +38,11 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation sourceSets.main.compileClasspath
 }
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    // Forge's registry bootstrap reflects Field.modifiers; the game launcher opens this at runtime.
+    jvmArgs '--add-opens=java.base/java.lang.reflect=ALL-UNNAMED'
+}
 jar { manifest { attributes 'MixinConfigs': 'mcpatcher.mixins.json' } }
 ['jar', 'sourcesJar'].each { name ->
     tasks.named(name) {

@@ -54,12 +54,23 @@ public final class CtmResources {
         pending = Collections.emptyList();
 
         IResourceManager manager = mc.getResourceManager();
-        Set<String> paths = new TreeSet<>();
-        for (ResourcePackRepository.Entry entry : mc.getResourcePackRepository().getRepositoryEntries()) {
+        logPaneModelSources(manager);
+        Set<String> paths = new LinkedHashSet<>();
+        Map<String, Integer> packPriority = new HashMap<>();
+        int priority = 0;
+        List<ResourcePackRepository.Entry> entries = new ArrayList<>(mc.getResourcePackRepository().getRepositoryEntries());
+        Collections.reverse(entries); // Repository entries are ordered from low to high priority.
+        for (ResourcePackRepository.Entry entry : entries) {
             IResourcePack pack = entry.getResourcePack();
             try {
-                CtmPackScanner.discover(pack, paths);
+                Set<String> packPaths = new TreeSet<>();
+                CtmPackScanner.discover(pack, packPaths);
+                for (String path : packPaths) {
+                    paths.add(path);
+                    packPriority.putIfAbsent(path, priority);
+                }
             } catch (Exception ex) { LOG.warn("Cannot scan CTM pack {}", pack.getPackName(), ex); }
+            priority++;
         }
         // Keep the mod-provided block rule behind explicitly selected CTM rules.
         Set<String> orderedPaths = new LinkedHashSet<>(paths);
@@ -78,6 +89,7 @@ public final class CtmResources {
         }
         orderedPaths.addAll(defaultPaths);
         List<LoadedRule> loaded = new ArrayList<>();
+        Map<CtmRule, Integer> rulePriority = new IdentityHashMap<>();
         for (String path : orderedPaths) {
             String[] parts = path.split("/", 3);
             ResourceLocation source = new ResourceLocation(parts[1], parts[2]);
@@ -116,12 +128,42 @@ public final class CtmResources {
                 Set<String> matches = new HashSet<>();
                 for (String tile : rule.matchTiles) matches.add(matchPath(source, tile).toString());
                 loaded.add(new LoadedRule(rule, sprites, matches));
+                rulePriority.put(rule, packPriority.getOrDefault(path, priority));
             } catch (Exception ex) { LOG.warn("Skipping CTM rule {}: {}", source, ex.toString()); }
         }
-        // MCPatcher prioritizes tile rules over block-only rules; sorting is stable.
-        loaded.sort(Comparator.comparingInt(r -> r.matchSprites.isEmpty() ? 1 : 0));
+        // Pack priority takes precedence; within a pack tile rules precede block rules.
+        loaded.sort(Comparator.<LoadedRule>comparingInt(r -> rulePriority.get(r.rule))
+            .thenComparingInt(r -> r.matchSprites.isEmpty() ? 1 : 0));
         pending = Collections.unmodifiableList(loaded);
         LOG.info("Prepared {} CTM rules from selected resource packs", loaded.size());
+    }
+
+    private static void logPaneModelSources(IResourceManager manager) {
+        for (String part : Arrays.asList("post", "side", "side_alt", "noside", "noside_alt")) {
+            ResourceLocation location = new ResourceLocation("minecraft", "models/block/pane_" + part + ".json");
+            try (IResource resource = manager.getResource(location)) {
+                LOG.info("Glass pane model {} supplied by {}", location, resource.getResourcePackName());
+            } catch (IOException ex) {
+                LOG.warn("Cannot resolve glass pane model {}: {}", location, ex.toString());
+            }
+        }
+        // A pack can bypass the shared pane models by replacing a child model or its blockstate.
+        List<String> names = new ArrayList<>(Collections.singletonList("glass_pane"));
+        for (net.minecraft.item.EnumDyeColor dye : net.minecraft.item.EnumDyeColor.values())
+            names.add(dye.getName() + "_stained_glass_pane");
+        for (String name : names) {
+            List<String> paths = new ArrayList<>(Collections.singletonList("blockstates/" + name + ".json"));
+            for (String part : Arrays.asList("post", "side", "side_alt", "noside", "noside_alt"))
+                paths.add("models/block/" + name + "_" + part + ".json");
+            for (String path : paths) {
+                try (IResource resource = manager.getResource(new ResourceLocation("minecraft", path))) {
+                    if (!"Default".equals(resource.getResourcePackName()))
+                        LOG.info("Glass pane asset override {} supplied by {}", path, resource.getResourcePackName());
+                } catch (IOException ex) {
+                    LOG.warn("Cannot resolve glass pane asset {}: {}", path, ex.toString());
+                }
+            }
+        }
     }
 
     @SubscribeEvent

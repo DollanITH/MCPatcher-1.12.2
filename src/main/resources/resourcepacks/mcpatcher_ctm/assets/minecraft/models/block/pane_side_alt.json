@@ -23,18 +23,16 @@
             9,
             7
           ],
-          "texture": "#edge",
-          "cullface": "down"
+          "texture": "#edge"
         },
         "up": {
           "uv": [
             7,
-            0,
+            2,
             9,
-            7
+            9
           ],
-          "texture": "#edge",
-          "cullface": "up"
+          "texture": "#edge"
         },
         "south": {
           "uv": [
@@ -48,9 +46,9 @@
         },
         "west": {
           "uv": [
-            7,
+            9,
             0,
-            0,
+            16,
             16
           ],
           "texture": "#pane"

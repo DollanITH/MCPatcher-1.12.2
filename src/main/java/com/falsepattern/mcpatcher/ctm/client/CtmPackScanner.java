@@ -36,25 +36,6 @@ public final class CtmPackScanner {
             return;
         }
         String name = pack.getPackName();
-        if (name != null && name.matches("[a-zA-Z0-9_.-]+")) {
-            String prefix = "resourcepacks/" + name + "/";
-            ClassLoader loader = pack.getClass().getClassLoader();
-            URL metadata = loader == null ? null : loader.getResource(prefix + "pack.mcmeta");
-            if (metadata != null) {
-                try {
-                    if ("jar".equals(metadata.getProtocol())) {
-                        JarURLConnection connection = (JarURLConnection) metadata.openConnection();
-                        connection.setUseCaches(false);
-                        scan(Paths.get(connection.getJarFileURL().toURI()).toFile(), prefix, pack, paths);
-                        return;
-                    }
-                    if ("file".equals(metadata.getProtocol())) {
-                        scan(Paths.get(metadata.toURI()).getParent().toFile(), "", pack, paths);
-                        return;
-                    }
-                } catch (URISyntaxException ex) { throw new IOException("Invalid classpath pack URL: " + metadata, ex); }
-            }
-        }
         if (pack instanceof AbstractResourcePack) {
             File root;
             try {
@@ -77,7 +58,29 @@ public final class CtmPackScanner {
                     }
                 }
             }
-            if (root != null) scan(root, "", pack, paths);
+            if (root != null && root.exists()) {
+                scan(root, "", pack, paths);
+                return;
+            }
+        }
+        if (name != null && name.matches("[a-zA-Z0-9_.-]+")) {
+            String prefix = "resourcepacks/" + name + "/";
+            ClassLoader loader = pack.getClass().getClassLoader();
+            URL metadata = loader == null ? null : loader.getResource(prefix + "pack.mcmeta");
+            if (metadata != null) {
+                try {
+                    if ("jar".equals(metadata.getProtocol())) {
+                        JarURLConnection connection = (JarURLConnection) metadata.openConnection();
+                        connection.setUseCaches(false);
+                        scan(Paths.get(connection.getJarFileURL().toURI()).toFile(), prefix, pack, paths);
+                        return;
+                    }
+                    if ("file".equals(metadata.getProtocol())) {
+                        scan(Paths.get(metadata.toURI()).getParent().toFile(), "", pack, paths);
+                        return;
+                    }
+                } catch (URISyntaxException ex) { throw new IOException("Invalid classpath pack URL: " + metadata, ex); }
+            }
         }
     }
 

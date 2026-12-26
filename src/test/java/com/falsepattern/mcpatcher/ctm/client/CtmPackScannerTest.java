@@ -42,6 +42,14 @@ class CtmPackScannerTest {
         assertEquals(Collections.singleton(RULE), result);
     }
 
+    @Test void externalFolderNamedLikeBuiltinUsesItsOwnFiles() throws Exception {
+        Files.createDirectories(temp.resolve(OTHER).getParent());
+        Files.write(temp.resolve(OTHER), new byte[0]);
+        Set<String> result = new TreeSet<>();
+        CtmPackScanner.discover(new FakePack(temp.toFile(), "mcpatcher_ctm", Collections.singleton(OTHER)), result);
+        assertEquals(Collections.singleton(OTHER), result);
+    }
+
     @Test void locatesDevClasspathPackWhenBackingFileIsPlaceholder() throws Exception {
         Path root = temp.resolve("resourcepacks/enabled");
         Files.createDirectories(root.resolve(RULE).getParent());
